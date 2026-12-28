@@ -1,7 +1,6 @@
 # Design
 
-This grows as we go. A section is filled in only after we have worked through
-the idea in a lesson.
+How the store works, and the rules it must never break.
 
 ## What must always be true
 

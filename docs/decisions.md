@@ -6,8 +6,10 @@ the bottom.
 ## 1. Rails and Postgres
 
 - **Chose:** Rails with a Postgres database.
-- **Why:** To be filled in, in the user's own words.
-- **Gave up:** To be filled in.
+- **Why:** Postgres gives us row locks and transactions, which this project depends
+  on. Rails makes both easy to use, and is what many online stores are built with.
+- **Gave up:** A faster language. The slow part here is waiting for payments, not
+  running code.
 
 ## 2. Keep the scope small
 

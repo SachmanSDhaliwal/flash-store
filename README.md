@@ -3,7 +3,9 @@
 500 people rush to buy 100 hoodies, and some of their payments fail halfway through.
 This store sells exactly 100, charges nobody twice, and can account for every dollar.
 
-![Two shops get the same 500 buyers. Without the lock, one sells 429 hoodies. With it, the other sells exactly 100.](docs/images/race.png)
+[![Two shops get the same 500 buyers. Without the lock, one sells 353 hoodies. With it, the other sells exactly 100.](docs/images/race.gif)](docs/flash-store-demo.mp4)
+
+**[Watch the full demo](docs/flash-store-demo.mp4)** (83 seconds, no sound)
 
 It is a small Rails and Postgres app about the hard part of a flash sale: staying
 correct when many people buy at once and payments go wrong. The product is made up and
@@ -21,7 +23,7 @@ no real money moves.
 | Someone holds an item and leaves | The hold ends after 5 minutes and the item goes back on sale |
 | The books might be wrong | A double-entry ledger, checked against the payment provider's own records |
 
-The picture above is from the app's "With and without the lock" page. Both shops run the
+The clip above is from the app's "With and without the lock" page. Both shops run the
 same steps and get the same buyers. The only difference is the lock.
 
 ## Run it
