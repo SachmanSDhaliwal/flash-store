@@ -25,6 +25,9 @@
 
 <p class="number">Order <strong><%= @order.number %></strong></p>
 
+<% tries = @order.payment_tries.order(:id).to_a %>
+<%= render "history", tries: tries if tries.any? %>
+
 <% if @order.status == "paid" %>
   <%= button_to "Refund this order", refund_order_path(@order), class: "quiet" %>
 <% elsif @order.status.in?(%w[failed expired]) %>

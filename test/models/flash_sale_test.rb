@@ -12,6 +12,7 @@ class FlashSaleTest < ActiveSupport::TestCase
 
   teardown do
     LedgerEntry.delete_all
+    PaymentTry.delete_all
     ProviderCharge.delete_all
     ProviderRefund.delete_all
     Order.delete_all

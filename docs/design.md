@@ -81,6 +81,10 @@ The key is `order-<id>`, and every retry for an order uses the same one. We try
 up to 3 times. If all 3 time out, the order stays "pending" and keeps its item,
 because the buyer may have been charged.
 
+Every try is written to `payment_tries`, and the order page shows them. The provider's
+reply says when it had already handled a key, so the buyer can see that they were
+charged once.
+
 The provider keeps its own records in `provider_charges`. The store must not read
 that table (only `SaleReport` does, to check our work), because a real provider's records would be out of reach.
 
@@ -127,6 +131,9 @@ cash with what the provider charged.
 - `/` is the product page, with sizes.
 - `/orders/<token>` is the checkout page while the item is held, then the order's
   status page. The token is random, so nobody can guess another person's order.
+- `/race` sends the same 500 buyers to two pretend shops, one without the lock. It uses
+  its own tables (`Race`, `RaceLane`) and never touches the real checkout. The time
+  between reading and writing the stock is stretched to 20 ms in both shops.
 - `/dashboard` shows all 100 items, order counts and four checks. Shoppers have no link
   to it, but it has no password. A real store would need one.
 - `bin/rails demo` deletes all orders, then runs 500 buyers (20 at a time) against a

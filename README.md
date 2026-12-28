@@ -3,7 +3,7 @@
 500 people rush to buy 100 hoodies, and some of their payments fail halfway through.
 This store sells exactly 100, charges nobody twice, and can account for every dollar.
 
-![The dashboard after the demo: all 100 hoodies taken and all four checks passed](docs/images/dashboard.png)
+![Two shops get the same 500 buyers. Without the lock, one sells 429 hoodies. With it, the other sells exactly 100.](docs/images/race.png)
 
 It is a small Rails and Postgres app about the hard part of a flash sale: staying
 correct when many people buy at once and payments go wrong. The product is made up and
@@ -21,7 +21,8 @@ no real money moves.
 | Someone holds an item and leaves | The hold ends after 5 minutes and the item goes back on sale |
 | The books might be wrong | A double-entry ledger, checked against the payment provider's own records |
 
-Without the lock, an early version of the same test created 500 orders for 100 items.
+The picture above is from the app's "With and without the lock" page. Both shops run the
+same steps and get the same buyers. The only difference is the lock.
 
 ## Run it
 
@@ -34,6 +35,7 @@ bin/rails server
 
 - Store: http://localhost:3000
 - Dashboard: http://localhost:3000/dashboard
+- With and without the lock: http://localhost:3000/race
 
 To see the rush, open the dashboard and run this in a second terminal. It deletes any
 existing orders first.
@@ -45,9 +47,11 @@ bin/rails demo
 It sends 500 buyers, 20 at a time, to a pretend payment provider where half of all tries
 time out.
 
+![The dashboard after the demo: all 100 hoodies taken and all four checks passed](docs/images/dashboard.png)
+
 To see one payment go wrong, buy a hoodie with the "Loses connection" card. The provider
 charges you but its reply is lost. Within about two minutes, the background job finishes
-the order without charging you again.
+the order without charging you again. The order page lists every try.
 
 ![The product page](docs/images/product.png)
 

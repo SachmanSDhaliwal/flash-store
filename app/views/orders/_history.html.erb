@@ -1,0 +1,13 @@
+<%# Every time we asked the payment company, and what we heard back. %>
+<section class="history">
+  <h2>Payment history</h2>
+  <ol>
+    <% tries.each do |attempt| %>
+      <li class="try-<%= attempt.result %>">
+        <span><%= attempt.made_by == "worker" ? "Checked again" : (attempt.kind == "refund" ? "Asked for a refund" : "Asked for #{number_to_currency(attempt.order.price_cents / 100.0)}") %></span>
+        <strong><%= { "no_answer" => "No answer", "paid" => "Paid", "declined" => "Declined", "refunded" => "Refunded" }[attempt.result] %></strong>
+        <% if attempt.repeat %><small><%= attempt.kind == "refund" ? "You had already been refunded, so no second refund was made." : "You had already been charged, so you were not charged again." %></small><% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

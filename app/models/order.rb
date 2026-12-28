@@ -10,6 +10,7 @@ class Order < ApplicationRecord
 
   belongs_to :variant
   has_one :product, through: :variant
+  has_many :payment_tries
 
   # Used in the order's web address, so that nobody can guess someone else's.
   attribute :token, default: -> { SecureRandom.uuid }
@@ -34,11 +35,13 @@ class Order < ApplicationRecord
 
   # Charges the buyer and records the result. If every try times out, the order
   # stays pending, because we do not know whether the buyer was charged.
-  def pay_with(provider)
+  def pay_with(provider, made_by: "checkout")
     start_payment
     return unless status == "pending"
 
-    result = with_retries { provider.charge(idempotency_key: "order-#{id}", amount_cents: price_cents) }
+    result = with_retries("payment", made_by) do
+      provider.charge(idempotency_key: "order-#{id}", amount_cents: price_cents)
+    end
 
     case result
     when "paid" then mark_paid
@@ -68,11 +71,13 @@ class Order < ApplicationRecord
 
   # Gives the buyer their money back. If every try times out, the order stays
   # "refunding" until the worker finishes it.
-  def refund_with(provider)
+  def refund_with(provider, made_by: "checkout")
     start_refund
     return unless status == "refunding"
 
-    result = with_retries { provider.refund(idempotency_key: "refund-#{id}", amount_cents: price_cents) }
+    result = with_retries("refund", made_by) do
+      provider.refund(idempotency_key: "refund-#{id}", amount_cents: price_cents)
+    end
 
     mark_refunded if result == "refunded"
   end
@@ -80,12 +85,14 @@ class Order < ApplicationRecord
   private
 
   # Runs the block again after a timeout. This is safe only because every try
-  # uses the same key. Returns nil if every try times out.
-  def with_retries
+  # uses the same key. Writes down each try. Returns nil if every try times out.
+  def with_retries(kind, made_by)
     PROVIDER_TRIES.times do
-      return yield
+      reply = yield
+      payment_tries.create!(kind: kind, made_by: made_by, result: reply.status, repeat: reply.repeat)
+      return reply.status
     rescue FakePaymentProvider::Timeout
-      next
+      payment_tries.create!(kind: kind, made_by: made_by, result: "no_answer")
     end
     nil
   end

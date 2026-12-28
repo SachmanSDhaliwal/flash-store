@@ -57,7 +57,7 @@ class FlashSaleDemo
   def reset
     raise "The demo deletes all orders, so it cannot run in production." if Rails.env.production?
 
-    [ LedgerEntry, ProviderCharge, ProviderRefund, Order, Variant, Product ].each(&:delete_all)
+    [ LedgerEntry, PaymentTry, ProviderCharge, ProviderRefund, Order, Variant, Product ].each(&:delete_all)
     Product.create_mock!
   end
 

@@ -7,9 +7,9 @@ class ResolveStuckOrdersJob < ApplicationJob
 
     stuck.find_each do |order|
       if order.status == "pending"
-        order.pay_with(provider)
+        order.pay_with(provider, made_by: "worker")
       else
-        order.refund_with(provider)
+        order.refund_with(provider, made_by: "worker")
       end
     end
   end

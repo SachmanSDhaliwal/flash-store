@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_161404) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,9 +22,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
     t.integer "credit_cents", default: 0, null: false
     t.datetime "created_at", null: false
     t.index ["order_id", "kind", "account"], name: "index_ledger_entries_on_order_id_and_kind_and_account", unique: true
-    t.check_constraint "account::text = ANY (ARRAY['cash'::character varying::text, 'sales'::character varying::text])", name: "ledger_account_known"
+    t.check_constraint "account::text = ANY (ARRAY['cash'::character varying, 'sales'::character varying]::text[])", name: "ledger_account_known"
     t.check_constraint "debit_cents > 0 AND credit_cents = 0 OR debit_cents = 0 AND credit_cents > 0", name: "ledger_one_side_only"
-    t.check_constraint "kind::text = ANY (ARRAY['sale'::character varying::text, 'refund'::character varying::text])", name: "ledger_kind_known"
+    t.check_constraint "kind::text = ANY (ARRAY['sale'::character varying, 'refund'::character varying]::text[])", name: "ledger_kind_known"
   end
 
   create_table "orders", force: :cascade do |t|
@@ -46,6 +46,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
     t.check_constraint "status::text = ANY (ARRAY['held'::character varying, 'pending'::character varying, 'paid'::character varying, 'failed'::character varying, 'expired'::character varying, 'refunding'::character varying, 'refunded'::character varying]::text[])", name: "order_status_known"
   end
 
+  create_table "payment_tries", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.string "kind", null: false
+    t.string "result", null: false
+    t.string "made_by", null: false
+    t.boolean "repeat", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["order_id"], name: "index_payment_tries_on_order_id"
+    t.check_constraint "kind::text = ANY (ARRAY['payment'::character varying, 'refund'::character varying]::text[])", name: "try_kind_known"
+    t.check_constraint "made_by::text = ANY (ARRAY['checkout'::character varying, 'worker'::character varying]::text[])", name: "try_made_by_known"
+    t.check_constraint "result::text = ANY (ARRAY['no_answer'::character varying, 'paid'::character varying, 'declined'::character varying, 'refunded'::character varying]::text[])", name: "try_result_known"
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
     t.integer "price_cents", null: false
@@ -62,7 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
     t.datetime "updated_at", null: false
     t.index ["idempotency_key"], name: "index_provider_charges_on_idempotency_key", unique: true
     t.check_constraint "amount_cents > 0", name: "charge_amount_positive"
-    t.check_constraint "status::text = ANY (ARRAY['paid'::character varying::text, 'declined'::character varying::text])", name: "charge_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['paid'::character varying, 'declined'::character varying]::text[])", name: "charge_status_known"
   end
 
   create_table "provider_refunds", force: :cascade do |t|
@@ -72,6 +85,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
     t.datetime "updated_at", null: false
     t.index ["idempotency_key"], name: "index_provider_refunds_on_idempotency_key", unique: true
     t.check_constraint "amount_cents > 0", name: "refund_amount_positive"
+  end
+
+  create_table "race_lanes", force: :cascade do |t|
+    t.bigint "race_id", null: false
+    t.boolean "locked", null: false
+    t.integer "stock", null: false
+    t.integer "sold", default: 0, null: false
+    t.index ["race_id"], name: "index_race_lanes_on_race_id"
+  end
+
+  create_table "races", force: :cascade do |t|
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "variants", force: :cascade do |t|
@@ -86,5 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_001618) do
 
   add_foreign_key "ledger_entries", "orders"
   add_foreign_key "orders", "variants"
+  add_foreign_key "payment_tries", "orders"
+  add_foreign_key "race_lanes", "races"
   add_foreign_key "variants", "products"
 end

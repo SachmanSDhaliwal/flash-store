@@ -4,7 +4,7 @@ class FlashSaleDemoTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   teardown do
-    [ LedgerEntry, ProviderCharge, ProviderRefund, Order, Variant, Product ].each(&:delete_all)
+    [ LedgerEntry, PaymentTry, ProviderCharge, ProviderRefund, Order, Variant, Product ].each(&:delete_all)
   end
 
   test "the demo sells exactly 100 items and every check passes" do

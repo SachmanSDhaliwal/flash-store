@@ -61,6 +61,20 @@ class PagesTest < ActionDispatch::IntegrationTest
 
     assert_equal "paid", order.reload.status
     assert_equal 1, ProviderCharge.count
+
+    get order_path(order)
+    assert_select ".history li", 4
+    assert_select ".history .try-no_answer", 3
+    assert_select ".history li:last-child small", /not charged again/
+  end
+
+  test "the race page starts one race at a time" do
+    get race_path
+    assert_select ".lane", 2
+
+    assert_enqueued_jobs(1, only: RaceJob) { 2.times { post race_path } }
+    follow_redirect!
+    assert_select "button[disabled]", "Selling…"
   end
 
   test "paying twice charges once" do

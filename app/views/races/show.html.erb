@@ -1,0 +1,40 @@
+<% content_for :title, "With and without the lock | Flash Store" %>
+<% content_for :body_class, "dashboard" %>
+<% content_for :head do %><%= render "shared/live_page" %><% end %>
+<% running = @race&.running? %>
+
+<header class="bar">
+  <%= link_to "Flash Store", root_path, class: "brand" %>
+  <%= link_to "Dashboard", dashboard_path %>
+</header>
+
+<%= tag.main data: (running ? { controller: "refresh" } : {}) do %>
+  <div class="race-top">
+    <h1><%= Race::BUYERS %> buyers, <%= Race::STOCK %> hoodies</h1>
+    <%= button_to running ? "Selling…" : "Send them in", race_path, class: "button", disabled: running %>
+  </div>
+
+  <div class="lanes">
+    <% lanes = @race ? @race.lanes.sort_by { |lane| lane.locked? ? 1 : 0 } : [ false, true ].map { |locked| RaceLane.new(locked: locked, stock: Race::STOCK) } %>
+    <% lanes.each do |lane| %>
+      <section class="lane">
+        <h2><%= lane.locked? ? "With the lock" : "Without the lock" %></h2>
+        <p class="lane-sold <%= "lane-over" if lane.oversold > 0 %>"><strong><%= lane.sold %></strong> sold</p>
+        <p class="lane-note">
+          <% if lane.oversold > 0 %>
+            <%= lane.oversold %> of them don't exist.<%= " The shop thinks it still has #{lane.stock} left." if lane.stock > 0 %>
+          <% else %>
+            <%= lane.stock %> left on the shelf.
+          <% end %>
+        </p>
+        <div class="pieces" aria-hidden="true">
+          <% [ lane.sold, Race::STOCK ].max.times do |n| %>
+            <svg class="piece piece-<%= n >= Race::STOCK ? "extra" : (n < lane.sold ? "paid" : "stock") %>"><use href="#mini-hoodie"/></svg>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+<% end %>
+
+<footer>Both shops run the same steps and get the same buyers. The only difference is the lock. The time between reading and writing the stock is stretched to 20 milliseconds, so the problem is easy to see.</footer>

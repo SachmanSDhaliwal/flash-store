@@ -127,6 +127,15 @@ details p, details table { margin-top: 0.6rem; max-width: 46ch; }
 .status-paid h1 { color: var(--green); font-size: clamp(3.5rem, 8vw, 7rem); }
 .number { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 
+.history { margin-top: 1.75rem; max-width: 34rem; }
+.history h2 { font-size: 1.1875rem; font-weight: 800; }
+.history ol { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.history li { display: grid; grid-template-columns: 1fr auto; padding-block: 0.55rem; border-top: 1px solid var(--line); }
+.history small { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--green); font-weight: 600; }
+.try-no_answer strong { color: #8a5a00; }
+.try-paid strong, .try-refunded strong { color: var(--green); }
+.try-declined strong { color: #a3142f; }
+
 /* Dashboard */
 .dashboard { background: var(--deep); color: #fde3ec; }
 .pieces { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
@@ -160,12 +169,26 @@ details p, details table { margin-top: 0.6rem; max-width: 46ch; }
 .check-waiting strong { color: var(--yellow); }
 .check-broken strong { color: #ff8d8d; }
 
+.dashboard .piece-extra { fill: #ff6b57; stroke: #ff6b57; }
+.race-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+.dashboard .race-top h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4.25rem); }
+.race-top .button { margin: 0; width: auto; padding-inline: 2rem; background: var(--pink); color: var(--wine); }
+.race-top .button:hover { background: #fff; }
+.race-top .button:disabled { background: #2c6152; color: #fde3ec; }
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
+.lane h2 { font-size: 1.375rem; font-weight: 700; }
+.lane-sold { font-size: 1.5rem; font-weight: 700; color: var(--mint); }
+.lane-sold strong { font-size: clamp(4.5rem, 10vw, 9rem); line-height: 0.95; font-weight: 900; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.lane-over { color: #ff8d7d; }
+.lane-note { min-height: 3.2rem; font-size: 1.125rem; }
+.dashboard .lane .pieces { grid-template-columns: repeat(25, 1fr); gap: 4px; }
 .dashboard :focus-visible { outline-color: var(--yellow); }
 .facts .later { margin-top: 2rem; }
 .facts tr { border-top: 1px solid #2c6152; }
 
 @media (max-width: 820px) {
   .product, .order, .facts { grid-template-columns: 1fr; }
+  .lanes { gap: 1rem; }
   .buy { position: static; }
   .shot-main { max-height: none; }
   .summary { order: -1; display: grid; grid-template-columns: 6rem 1fr; column-gap: 1rem; padding: 1rem; }

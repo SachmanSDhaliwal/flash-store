@@ -3,6 +3,10 @@ class FakePaymentProvider
   # No reply came back. The buyer may or may not have been charged.
   class Timeout < StandardError; end
 
+  # "repeat" is true when the provider had already handled this key, so it did
+  # nothing new. Real providers say this too.
+  Reply = Data.define(:status, :repeat)
+
   # Out of 10 calls, on average: 7 work, 1 is declined, 2 time out.
   USUAL_MIX = [ :paid ] * 7 + [ :declined, :request_lost, :reply_lost ]
 
@@ -25,7 +29,7 @@ class FakePaymentProvider
     @delay = delay
   end
 
-  # Returns "paid" or "declined", or raises Timeout.
+  # Replies "paid" or "declined", or raises Timeout.
   def charge(idempotency_key:, amount_cents:)
     event = next_event
     raise Timeout if event == :request_lost
@@ -36,20 +40,20 @@ class FakePaymentProvider
     end
     raise Timeout if event == :reply_lost
 
-    charge.status
+    Reply.new(status: charge.status, repeat: !charge.previously_new_record?)
   end
 
-  # Returns "refunded", or raises Timeout. Refunds are never declined here.
+  # Replies "refunded", or raises Timeout. Refunds are never declined here.
   def refund(idempotency_key:, amount_cents:)
     event = next_event
     raise Timeout if event == :request_lost
 
-    ProviderRefund.find_or_create_by!(idempotency_key: idempotency_key) do |new_refund|
+    refund = ProviderRefund.find_or_create_by!(idempotency_key: idempotency_key) do |new_refund|
       new_refund.amount_cents = amount_cents
     end
     raise Timeout if event == :reply_lost
 
-    "refunded"
+    Reply.new(status: "refunded", repeat: !refund.previously_new_record?)
   end
 
   private
