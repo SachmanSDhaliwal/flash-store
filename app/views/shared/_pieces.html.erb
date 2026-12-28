@@ -1,0 +1,6 @@
+<%# Draws one small hoodie per item. The numbers nearby say the same thing in words. %>
+<div class="pieces" aria-hidden="true">
+  <% pieces.each do |status| %>
+    <svg class="piece piece-<%= status %>"><use href="#mini-hoodie"/></svg>
+  <% end %>
+</div>

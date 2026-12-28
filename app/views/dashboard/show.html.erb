@@ -1,0 +1,55 @@
+<% content_for :title, "Behind the scenes | Flash Store" %>
+<% content_for :body_class, "dashboard" %>
+<% content_for :head do %><%= render "shared/live_page" %><% end %>
+
+<header class="bar">
+  <%= link_to "Flash Store", root_path, class: "brand" %>
+  <span>Behind the scenes</span>
+</header>
+
+<main data-controller="refresh">
+  <h1><strong><%= @report.items_taken %></strong> of <%= SaleReport::ITEMS %> taken</h1>
+
+  <%= render "shared/pieces", pieces: @report.pieces %>
+
+  <div class="facts">
+    <section>
+      <h2>Orders</h2>
+      <dl>
+        <% { "stock" => @report.stock }.merge(@report.counts).each do |status, count| %>
+          <div>
+            <dt>
+              <svg class="piece piece-<%= status %>" aria-hidden="true"><use href="#mini-hoodie"/></svg>
+              <%= status == "stock" ? "Still in stock" : status.capitalize %>
+            </dt>
+            <dd><%= count %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Checks</h2>
+      <ul class="checks">
+        <% words = { ok: "Passed", broken: "Broken", waiting: "Waiting for unfinished orders" } %>
+        <% @report.checks.each do |name, state| %>
+          <li class="check-<%= state %>"><span><%= name %></span> <strong><%= words[state] %></strong></li>
+        <% end %>
+      </ul>
+
+      <h2 class="later">Latest orders</h2>
+      <% if @latest_orders.empty? %>
+        <p>No orders yet.</p>
+      <% else %>
+        <table>
+          <tr><th scope="col">Order</th><th scope="col">Size</th><th scope="col">Status</th></tr>
+          <% @latest_orders.each do |order| %>
+            <tr><td><%= order.number %></td><td><%= order.variant.size %></td><td><%= order.status.capitalize %></td></tr>
+          <% end %>
+        </table>
+      <% end %>
+    </section>
+  </div>
+</main>
+
+<footer>This page updates every second. Run <code>bin/rails demo</code> to send in 500 buyers.</footer>

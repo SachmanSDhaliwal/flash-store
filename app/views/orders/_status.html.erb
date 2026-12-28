@@ -1,0 +1,32 @@
+<%# While we wait for the provider, the page keeps checking for news. %>
+<% waiting = @order.status.in?(%w[pending refunding]) %>
+<%= tag.div class: "status status-#{@order.status}", role: "status", data: (waiting ? { controller: "refresh" } : {}) do %>
+  <% case @order.status %>
+  <% when "pending" %>
+    <h1>Confirming your payment…</h1>
+    <p>Your hoodie is safe. If the payment company is slow to answer, this can take a couple of minutes. You won't be charged twice, and this page updates by itself.</p>
+  <% when "paid" %>
+    <h1>You got one!</h1>
+    <p>Thanks, <%= @order.buyer_name %>. Your payment went through. Save this page's address to come back to your order.</p>
+  <% when "failed" %>
+    <h1>Your card was declined</h1>
+    <p>You were not charged, and the hoodie went back on sale.</p>
+  <% when "expired" %>
+    <h1>Your hold ended</h1>
+    <p>You were not charged, and the hoodie went back on sale.</p>
+  <% when "refunding" %>
+    <h1>Sending your refund…</h1>
+    <p>This page updates by itself when it's done.</p>
+  <% when "refunded" %>
+    <h1>You've been refunded</h1>
+    <p><%= number_to_currency(@order.price_cents / 100.0) %> is on its way back to your card.</p>
+  <% end %>
+<% end %>
+
+<p class="number">Order <strong><%= @order.number %></strong></p>
+
+<% if @order.status == "paid" %>
+  <%= button_to "Refund this order", refund_order_path(@order), class: "quiet" %>
+<% elsif @order.status.in?(%w[failed expired]) %>
+  <%= link_to "Try again", root_path, class: "button" %>
+<% end %>

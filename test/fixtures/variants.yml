@@ -1,0 +1,9 @@
+medium:
+  product: hoodie
+  size: M
+  stock: 1
+
+large:
+  product: hoodie
+  size: L
+  stock: 0

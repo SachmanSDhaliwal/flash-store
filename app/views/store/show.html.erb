@@ -1,0 +1,78 @@
+<% content_for :title, @product ? "#{@product.name} | Flash Store" : "Flash Store" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<%= render "shared/hoodie_art" %>
+
+<header class="bar">
+  <%= link_to "Flash Store", root_path, class: "brand" %>
+</header>
+
+<% if @product.nil? %>
+  <main class="narrow">
+    <h1>Nothing is for sale yet</h1>
+    <p>Run <code>bin/rails db:seed</code> to stock the store.</p>
+  </main>
+<% else %>
+  <main class="product">
+    <div class="gallery">
+      <svg class="shot shot-main" viewBox="-60 -40 720 700" role="img" aria-label="Front of the green hoodie"><use href="#hoodie-front" width="600" height="620"/></svg>
+      <svg class="shot shot-back" viewBox="-60 -40 720 700" role="img" aria-label="Back of the hoodie, printed with the words Last One"><use href="#hoodie-back" width="600" height="620"/></svg>
+      <svg class="shot shot-hood" viewBox="170 20 260 253" role="img" aria-label="Close-up of the hood and pink drawstrings"><use href="#hoodie-front" width="600" height="620"/></svg>
+      <svg class="shot shot-pocket" viewBox="170 370 260 253" role="img" aria-label="Close-up of the front pocket, printed with 1 of 100"><use href="#hoodie-front" width="600" height="620"/></svg>
+    </div>
+
+    <div class="buy">
+      <h1><%= @product.name %></h1>
+      <p class="price"><%= number_to_currency(@product.price_cents / 100.0) %></p>
+      <p class="lead">A heavyweight pullover in bottle green, with a big print on the back. One hundred made, and no restock.</p>
+
+      <% if alert %><p class="message" role="alert"><%= alert %></p><% end %>
+
+      <%= form_with url: orders_path do |form| %>
+        <%= form.hidden_field :checkout_key, value: @checkout_key %>
+        <fieldset class="sizes">
+          <legend>Size</legend>
+          <% @product.sizes.each do |variant| %>
+            <label class="size">
+              <%= form.radio_button :variant_id, variant.id, required: true, disabled: variant.stock.zero? %>
+              <span><%= variant.size %></span>
+              <% if variant.stock.zero? %>
+                <small>Sold out</small>
+              <% elsif variant.stock <= 5 %>
+                <small>Only <%= variant.stock %> left</small>
+              <% end %>
+            </label>
+          <% end %>
+        </fieldset>
+
+        <% if @product.sizes.sum(&:stock).zero? %>
+          <button class="button" disabled>Sold out</button>
+        <% else %>
+          <%= form.button "Check out", class: "button", data: { turbo_submits_with: "Holding yours…" } %>
+          <p class="note">We'll hold it for <%= Variant::HOLD_TIME.in_minutes.to_i %> minutes while you pay.</p>
+        <% end %>
+      <% end %>
+
+      <details open>
+        <summary>Fabric and care</summary>
+        <p>450 gsm brushed cotton fleece with ribbed cuffs and hem. Wash cold, inside out, and hang to dry.</p>
+      </details>
+      <details>
+        <summary>Fit</summary>
+        <table>
+          <tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th></tr>
+          <tr><td>S</td><td>112 cm</td><td>66 cm</td></tr>
+          <tr><td>M</td><td>118 cm</td><td>69 cm</td></tr>
+          <tr><td>L</td><td>124 cm</td><td>72 cm</td></tr>
+          <tr><td>XL</td><td>130 cm</td><td>75 cm</td></tr>
+        </table>
+        <p>Boxy on purpose. Go down a size for a closer fit.</p>
+      </details>
+      <details>
+        <summary>Refunds</summary>
+        <p>Changed your mind? Use the refund button on your order page.</p>
+      </details>
+    </div>
+  </main>
+<% end %>
+
+<footer>This is a demo store. The hoodie is made up, no real money moves and nothing ships.</footer>

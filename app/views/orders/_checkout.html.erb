@@ -1,0 +1,37 @@
+<h1>Checkout</h1>
+<p class="hold" data-controller="countdown" data-countdown-seconds-value="<%= (@order.held_until - Time.current).ceil %>">
+  Your hoodie is held for <strong data-countdown-target="clock"><%= Time.at((@order.held_until - Time.current).ceil).utc.strftime("%-M:%S") %></strong>
+</p>
+
+<% if @order.errors.any? %>
+  <div class="message" role="alert">
+    <% @order.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+  </div>
+<% end %>
+
+<%= form_with model: @order, url: pay_order_path(@order), method: :post do |form| %>
+  <div class="field">
+    <%= form.label :buyer_name, "Name" %>
+    <%= form.text_field :buyer_name, required: true, maxlength: 100, autocomplete: "name" %>
+  </div>
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+
+  <fieldset class="cards">
+    <legend>Pretend card</legend>
+    <% { "works" => [ "Works", "The payment goes through." ],
+         "declined" => [ "Declined", "The bank says no." ],
+         "no_reply" => [ "Loses connection", "You are charged, but we don't hear back." ] }.each do |value, (name, about)| %>
+      <label class="card">
+        <%= radio_button_tag :test_card, value, value == "works" %>
+        <span><strong><%= name %></strong><%= about %></span>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <%= form.button "Pay #{number_to_currency(@order.price_cents / 100.0)}", class: "button", data: { turbo_submits_with: "Paying…" } %>
+<% end %>
+
+<%= button_to "Give it up and go back", release_order_path(@order), class: "quiet" %>

@@ -1,0 +1,26 @@
+<% held = @order.status == "held" %>
+<% content_for :title, held ? "Checkout | Flash Store" : "Order #{@order.number} | Flash Store" %>
+<% content_for :head do %><%= render "shared/live_page" %><meta name="robots" content="noindex"><% end %>
+<%= render "shared/hoodie_art" %>
+
+<header class="bar">
+  <%= link_to "Flash Store", root_path, class: "brand" %>
+</header>
+
+<main class="order">
+  <section class="step">
+    <%= render held ? "checkout" : "status" %>
+  </section>
+
+  <aside class="summary">
+    <svg class="shot" viewBox="-60 -40 720 700" aria-hidden="true"><use href="#hoodie-front" width="600" height="620"/></svg>
+    <h2><%= @order.product.name %></h2>
+    <dl>
+      <div><dt>Size</dt><dd><%= @order.variant.size %></dd></div>
+      <div><dt>Shipping</dt><dd>Nothing ships</dd></div>
+      <div class="total"><dt>Total</dt><dd><%= number_to_currency(@order.price_cents / 100.0) %></dd></div>
+    </dl>
+  </aside>
+</main>
+
+<footer>This is a demo store. The hoodie is made up, no real money moves and nothing ships.</footer>

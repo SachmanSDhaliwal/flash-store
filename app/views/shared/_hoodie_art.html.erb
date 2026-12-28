@@ -1,0 +1,74 @@
+<%# The hoodie drawing. Pages show it, or a close-up of part of it, with <use>. %>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b8a68"/><stop offset=".5" stop-color="#117055"/><stop offset="1" stop-color="#0a4c3b"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2=".25">
+      <stop offset="0" stop-color="#15785b"/><stop offset=".55" stop-color="#106650"/><stop offset="1" stop-color="#083f31"/>
+    </linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#209673"/><stop offset="1" stop-color="#0f6850"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04241c"/><stop offset="1" stop-color="#0b4938"/>
+    </linearGradient>
+    <pattern id="rib" width="7" height="10" patternUnits="userSpaceOnUse">
+      <rect width="7" height="10" fill="#0d5d47"/><rect width="2.5" height="10" fill="#083f31"/>
+    </pattern>
+    <g id="arm">
+      <path d="M206 176 C152 188 118 212 104 268 C84 350 68 440 58 520 C80 534 112 540 138 536 C146 470 160 400 186 330 Z" fill="url(#sleeve)"/>
+      <path d="M57 518 C82 532 112 538 139 534 L134 582 C106 586 74 580 52 568 Z" fill="url(#rib)"/>
+      <g fill="none" stroke="#062f25" stroke-linecap="round" opacity=".45">
+        <path d="M112 300 C132 314 148 318 166 314" stroke-width="5"/>
+        <path d="M96 352 C116 372 136 376 158 366" stroke-width="4"/>
+        <path d="M74 470 C94 482 118 484 138 476" stroke-width="4"/>
+      </g>
+    </g>
+  </defs>
+  <symbol id="hoodie-front" viewBox="0 0 600 620" overflow="visible">
+
+  <use href="#arm"/>
+  <use href="#arm" transform="matrix(-1 0 0 1 600 0)"/>
+
+  <path d="M206 176 C184 184 176 210 176 246 L170 548 C250 566 350 566 430 548 L424 246 C424 210 416 184 394 176 C350 214 250 214 206 176 Z" fill="url(#cloth)"/>
+  <path d="M170 542 C250 560 350 560 430 542 L428 590 C350 606 250 606 172 590 Z" fill="url(#rib)"/>
+  <g fill="none" stroke="#062f25" stroke-linecap="round">
+    <path d="M178 260 C184 290 184 330 176 372" stroke-width="7" opacity=".35"/>
+    <path d="M422 260 C416 290 416 330 424 372" stroke-width="7" opacity=".45"/>
+    <path d="M196 530 C216 500 214 480 206 456" stroke-width="4" opacity=".3"/>
+    <path d="M404 530 C386 500 388 480 396 456" stroke-width="4" opacity=".4"/>
+  </g>
+
+  <path d="M226 404 L374 404 L412 484 L410 540 C340 552 260 552 190 540 L188 484 Z" fill="#0f6850" stroke="#073528" stroke-width="3"/>
+  <path d="M231 412 L196 486 M369 412 L404 486" fill="none" stroke="#5cc4a2" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>
+
+  <path d="M202 184 C178 108 214 22 300 18 C386 22 422 108 398 184 C376 226 334 252 300 258 C266 252 224 226 202 184 Z" fill="url(#hood)"/>
+  <path d="M240 172 C224 108 252 62 300 60 C348 62 376 108 360 172 C346 204 322 226 300 238 C278 226 254 204 240 172 Z" fill="url(#inside)"/>
+  <path d="M246 148 C268 172 332 172 354 148 C356 160 354 172 350 180 C326 200 274 200 250 180 C246 172 244 160 246 148 Z" fill="#0f6850"/>
+  <rect x="280" y="172" width="40" height="20" rx="2" fill="#f7b5cd"/>
+  <path d="M232 174 C216 104 246 52 300 50 C354 52 384 104 368 174 C352 210 326 234 300 247 C274 234 248 210 232 174 Z" fill="none" stroke="#5cc4a2" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>
+  <path d="M206 190 C230 232 268 252 300 258 C332 252 370 232 394 190" fill="none" stroke="#062f25" stroke-width="6" opacity=".4"/>
+
+  <g fill="none" stroke-linecap="round" stroke="#f7b5cd" stroke-width="7">
+    <path d="M272 238 C264 280 270 312 264 352"/><path d="M328 238 C338 276 328 300 336 336"/>
+  </g>
+  <g stroke="#4a0d1f" stroke-width="9" stroke-linecap="round"><path d="M264 346 L263 362"/><path d="M336 330 L337 346"/></g>
+  <text x="300" y="484" text-anchor="middle" class="hoodie-print">1 of 100</text>
+</symbol>
+  <symbol id="hoodie-back" viewBox="0 0 600 620" overflow="visible">
+    <use href="#arm"/>
+    <use href="#arm" transform="matrix(-1 0 0 1 600 0)"/>
+    <path d="M206 176 C184 184 176 210 176 246 L170 548 C250 566 350 566 430 548 L424 246 C424 210 416 184 394 176 C350 200 250 200 206 176 Z" fill="url(#cloth)"/>
+    <path d="M170 542 C250 560 350 560 430 542 L428 590 C350 606 250 606 172 590 Z" fill="url(#rib)"/>
+    <g fill="none" stroke="#062f25" stroke-linecap="round">
+      <path d="M178 260 C184 290 184 330 176 372" stroke-width="7" opacity=".35"/>
+      <path d="M422 260 C416 290 416 330 424 372" stroke-width="7" opacity=".45"/>
+    </g>
+    <path d="M200 186 C176 110 214 22 300 18 C386 22 424 110 400 186 C384 236 340 262 300 266 C260 262 216 236 200 186 Z" fill="url(#hood)"/>
+    <path d="M300 20 L300 264" stroke="#062f25" stroke-width="3" opacity=".5"/>
+    <path d="M206 196 C226 242 266 260 300 264 C334 260 374 242 394 196" fill="none" stroke="#062f25" stroke-width="6" opacity=".4"/>
+    <text x="300" y="392" text-anchor="middle" class="hoodie-back-print">LAST</text>
+    <text x="300" y="490" text-anchor="middle" class="hoodie-back-print">ONE</text>
+</symbol>
+</svg>
